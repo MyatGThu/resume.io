@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Myat Thu, Service Desk Analyst in Melbourne</title>
-  <meta name="description" content="Myat Thu is a Service Desk Analyst at IPH Limited in Melbourne and the second-level escalation point for the desk. Seven years of endpoint, identity and service desk work, drawn as an elevation." />
+  <meta name="description" content="Myat Thu is a Service Desk Analyst at IPH Limited in Melbourne and the second-level escalation point for the desk. Seven years of endpoint, identity and service desk work, shown as a walk-in showroom with an x-ray cursor." />
   <meta name="author" content="Myat Thu" />
   <link rel="canonical" href="https://myatgthu.github.io/resume.io/" />
   <meta name="theme-color" content="#eceef0" />
@@ -53,6 +53,13 @@
        paint, so the finished sheet (the default) is never drawn and then
        redrawn when the script arrives late. */
     if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-plotting');
+    /* The showroom walks only when motion is welcome; until main.js takes
+       over, the still gallery wall stays hidden so it never flashes first.
+       If the script never arrives, the wall comes back. */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('can-walk');
+      setTimeout(function () { if (!document.querySelector('.showroom.is-walk')) document.documentElement.classList.remove('can-walk'); }, 2500);
+    }
   </script>
   <link rel="stylesheet" href="styles.css?v=__BUILD__" />
 </head>
@@ -66,12 +73,12 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 7v10M7 12h10" /></symbol>
 </svg>
 
-<a class="skip" href="#sheet">Skip to content</a>
+<a class="skip" href="#catalogue">Skip to the catalogue</a>
 
 <header class="strip" id="strip">
-  <span class="strip__no">MT&#8209;01</span>
-  <span class="strip__t">Myat Thu, record of service</span>
-  <nav class="index" id="index" aria-label="Sheet index">
+  <a class="strip__no" href="#showroom">Myat Thu</a>
+  <span class="strip__t">Showroom of a service desk career</span>
+  <nav class="index" id="index" aria-label="Catalogue">
     <ul>
       <li><a href="#elevation">Record</a></li>
       <li class="index__minor"><a href="#details">Case files</a></li>
@@ -82,12 +89,111 @@
       <li><a href="#signoff">Contact</a></li>
     </ul>
   </nav>
+  <button class="xbtn" type="button" aria-pressed="false" hidden>X&#8209;ray</button>
 </header>
 
 <main id="sheet" class="sheet">
 
+  <!-- ===================== SHOWROOM =====================
+       A walk-in showroom of the record. Purely visual: the catalogue below
+       carries every fact as text, so this is hidden from assistive tech. -->
+  <section class="showroom" id="showroom" aria-hidden="true">
+    <div class="walk">
+      <div class="stage">
+        <div class="room"><div class="room__wall"></div><div class="room__floor"></div></div>
+        <div class="exhibits">
+          <div class="ex ex--sign" data-i="0" data-side="0">
+            <div class="ex__art ex__board"><svg viewBox="0 0 400 300"><path class="ln" d="M120 300V214M280 300V214"/>
+<rect class="f1" x="36" y="34" width="328" height="184"/>
+<rect class="f2" x="36" y="198" width="328" height="20"/>
+<g class="xr-only"><path d="M60 60h120M60 78h200M60 96h160M60 150h280M60 170h220"/><circle cx="330" cy="60" r="10"/></g></svg><p class="board__name">Myat Thu</p><p class="board__role">Service Desk Analyst · Melbourne</p><p class="board__hint">Scroll to walk in · cursor to x&#8209;ray</p></div>
+            <p class="ex__plate"><b>Myat Thu</b><span>Service Desk Analyst, Melbourne</span></p>
+            <ul class="ex__rec"><li>MYAT THU</li><li>myatgeorgethu@gmail.com</li><li>linkedin.com/in/myat-george-thu</li><li>Melbourne, Australia</li><li>Open to full-time and contract</li></ul>
+          </div>
+          <div class="ex" data-i="1" data-side="-1" data-state="live">
+            <svg class="ex__art" viewBox="0 0 400 300"><path class="f2" d="M112 238h176l16 14H96z"/><rect class="f1" x="96" y="252" width="208" height="44"/><path class="f3" d="M136 112h128a6 6 0 0 1 6 6v104H130V118a6 6 0 0 1 6-6z"/>
+<rect class="scr" x="140" y="122" width="120" height="92"/>
+<path class="ui" d="M150 136h60M150 150h96M150 164h80M150 178h96M150 192h52"/>
+<rect class="live" x="236" y="132" width="14" height="10"/>
+<path class="f1" d="M112 222h176l-12 16H124z"/><path class="ln" d="M150 230h100"/>
+<g class="xr-only"><rect x="146" y="128" width="40" height="30"/><rect x="194" y="128" width="58" height="56"/><circle cx="223" cy="156" r="18"/><path d="M146 166h40M146 176h40M146 186h40M146 196h106"/></g></svg>
+            <p class="ex__plate"><b>Service Desk Analyst</b><span>IPH Limited · May 2025 to now</span></p>
+            <ul class="ex__rec"><li>SERVICE DESK ANALYST · IPH LIMITED</li><li>May 2025 to now · Melbourne · permanent</li><li>2nd-level escalation; trains the team</li><li>Phone and ticket queue to agreed SLAs</li><li>Every fix in the knowledge base</li><li>SOE builds, onboarding, offboarding</li><li>AD, systems, AV rooms, mobiles</li><li>Projects, Change Board, on-call</li><li>Reports to Service Delivery Manager (ANZ)</li></ul>
+          </div>
+          <div class="ex" data-i="2" data-side="1">
+            <svg class="ex__art" viewBox="0 0 400 300"><path class="f2" d="M56 206h288l-10 12H66z"/><path class="ln" d="M80 218v78M320 218v78"/>
+<rect class="f3" x="70" y="96" width="122" height="78"/><rect class="scr" x="76" y="102" width="110" height="66"/>
+<rect class="f3" x="208" y="96" width="122" height="78"/><rect class="scr" x="214" y="102" width="110" height="66"/>
+<path class="ln" d="M131 174v24M269 174v24M112 200h40M250 200h40"/>
+<path class="ui" d="M86 116h60M86 128h84M86 140h48M224 116h70M224 128h52M224 140h84"/>
+<g class="xr-only"><path class="hot" d="M186 150c12 0 12 0 22 0M131 196c0 6 0 6 0 0M131 198q0 10 69 10t69-10"/><rect x="186" y="186" width="28" height="12"/><path d="M168 236l64 40M232 236l-64 40"/></g></svg>
+            <p class="ex__plate"><b>IT Support Analyst</b><span>The Reject Shop · 2023 to 2025</span></p>
+            <ul class="ex__rec"><li>IT SUPPORT ANALYST · THE REJECT SHOP</li><li>Feb 2023 to May 2025 · Melbourne</li><li>400+ stores, SSC and distribution centres</li><li>40 to 50 tickets on a heavy day</li><li>Hardware in a day; software in 2 to 4 hours</li><li>SOE with WDS; accounts before day one</li><li>Docks out, daisy-chained hubs in</li><li>Reported to the IT Service Delivery Lead</li></ul>
+          </div>
+          <div class="ex" data-i="3" data-side="-1">
+            <svg class="ex__art" viewBox="0 0 400 300"><rect class="f1" x="132" y="70" width="136" height="226"/><path class="ln" d="M146 70v226M254 70v226"/>
+<rect class="f3" x="146" y="96" width="108" height="22"/><rect class="f3" x="146" y="126" width="108" height="22"/><rect class="f2" x="146" y="156" width="108" height="22"/><rect class="f2" x="146" y="186" width="108" height="22"/>
+<path class="ui" d="M156 107h8M170 107h8M184 107h8M156 137h8M170 137h8"/>
+<g class="xr-only"><path d="M232 104v6M240 104v6M248 104v6M232 134v6M240 134v6"/><path class="hot" d="M268 107h40v80h-54M268 137h28"/><path d="M152 230h96M152 246h70M152 262h84"/></g></svg>
+            <p class="ex__plate"><b>Support Engineer</b><span>Azured Consulting · 2022</span></p>
+            <ul class="ex__rec"><li>SUPPORT ENGINEER · AZURED CONSULTING</li><li>Jul to Nov 2022</li><li>MSP and Telstra cloud partner</li><li>Level 3 network and firewall work</li><li>Client cloud and Microsoft 365 accounts</li></ul>
+          </div>
+          <div class="ex" data-i="4" data-side="1">
+            <svg class="ex__art" viewBox="0 0 400 300"><path class="f2" d="M112 238h176l16 14H96z"/><rect class="f1" x="96" y="252" width="208" height="44"/><rect class="f1" x="132" y="196" width="136" height="42"/><path class="ln" d="M132 214h136"/>
+<path class="ln" d="M200 196v-30"/><rect class="f3" x="150" y="96" width="100" height="70"/><rect class="scr" x="156" y="102" width="88" height="58"/>
+<path class="ui" d="M164 116h50M164 128h70M164 140h36"/>
+<rect class="f2" x="270" y="170" width="24" height="26"/><path class="ln" d="M274 170v-16h16v16"/>
+<g class="xr-only"><rect x="140" y="218" width="120" height="16"/><path d="M150 226h20M180 226h20M210 226h20"/><circle cx="282" cy="160" r="6"/></g></svg>
+            <p class="ex__plate"><b>Office Support Assistant</b><span>MYER · 2019 to 2024</span></p>
+            <ul class="ex__rec"><li>OFFICE SUPPORT ASSISTANT · MYER</li><li>Jun 2019 to Oct 2024</li><li>End-of-day reporting, online returns, POS</li><li>Trained team members on floor systems</li></ul>
+          </div>
+          <div class="ex" data-i="5" data-side="0">
+            <svg class="ex__art" viewBox="0 0 400 300"><rect class="f2" x="20" y="24" width="360" height="236"/><rect class="f1" x="40" y="40" width="100" height="96"/><path class="f2" d="M90 58l22 13v26l-22 13-22-13V71z"/><text class="tx" x="90" y="128">MD-102</text><rect class="f1" x="150" y="40" width="100" height="96"/><path class="f2" d="M200 58l22 13v26l-22 13-22-13V71z"/><text class="tx" x="200" y="128">SC-900</text><rect class="f1" x="260" y="40" width="100" height="96"/><path class="f2" d="M310 58l22 13v26l-22 13-22-13V71z"/><text class="tx" x="310" y="128">GOOGLE</text><rect class="f1" x="95" y="150" width="100" height="96"/><path class="f2" d="M145 168l22 13v26l-22 13-22-13V181z"/><text class="tx" x="145" y="238">AZ-900</text><rect class="f1 pend" x="205" y="150" width="100" height="96"/><path class="f2" d="M255 168l22 13v26l-22 13-22-13V181z"/><text class="tx" x="255" y="238">AZ-104</text><path class="ln" d="M20 296h360"/><g class="xr-only"><path d="M60 136h60M170 136h60M280 136h60M115 246h60"/></g></svg>
+            <p class="ex__plate"><b>Certifications</b><span>Four verified, AZ-104 in progress</span></p>
+            <ul class="ex__rec"><li>MD-102 · 23 Nov 2024 · B391B70C1E987B36</li><li>SC-900 · 26 Oct 2023 · C57150026E0A8B4B</li><li>Google IT Support · 4 Jun 2023 · Coursera</li><li>AZ-900 · 2 Nov 2022 · 298E478868F6CDFF</li><li>AZ-104 · Azure Administrator · in progress</li><li>Verify each on Microsoft Learn or Coursera</li></ul>
+          </div>
+          <div class="ex" data-i="6" data-side="-1">
+            <svg class="ex__art" viewBox="0 0 400 300"><path class="f2" d="M150 264h100l12 12H138z"/><rect class="f1" x="138" y="276" width="124" height="20"/><path class="ln" d="M200 264v-18"/>
+<rect class="f3" x="150" y="24" width="100" height="222" rx="14"/>
+<image href="assets/pokermoney/dashboard.webp" x="156" y="34" width="88" height="196" preserveAspectRatio="xMidYMin slice"/>
+<g class="xr-only"><rect x="162" y="60" width="76" height="48"/><rect x="162" y="120" width="76" height="30"/><circle cx="200" cy="200" r="16"/><path class="hot" d="M250 90h60M250 140h60M250 190h60"/></g></svg>
+            <p class="ex__plate"><b>Poker Money</b><span>Side project · pokermoney.org</span></p>
+            <ul class="ex__rec"><li>POKER MONEY · pokermoney.org</li><li>Lead contributor, with three friends</li><li>Vanilla JS on a Cloudflare Worker and D1</li><li>Installs, works offline, ships to Android</li><li>Roles enforced on the server</li><li>491 automated tests across 19 suites</li></ul>
+          </div>
+          <div class="ex" data-i="7" data-side="1">
+            <svg class="ex__art" viewBox="0 0 400 300"><rect class="f2" x="20" y="40" width="360" height="190"/>
+<rect class="f1" x="42" y="62" width="96" height="128"/><image href="assets/logos/rmit.png" x="58" y="92" width="64" height="30" preserveAspectRatio="xMidYMid meet"/>
+<rect class="f1" x="152" y="62" width="96" height="128"/><image href="assets/logos/rmit.png" x="168" y="92" width="64" height="30" preserveAspectRatio="xMidYMid meet"/>
+<rect class="f1" x="262" y="62" width="96" height="128"/><image href="assets/logos/trinity.png" x="290" y="82" width="40" height="50" preserveAspectRatio="xMidYMid meet"/>
+<path class="ui" d="M58 150h64M58 162h48M168 150h64M168 162h48M278 150h64M278 162h48"/><path class="ln" d="M60 296V230M340 296V230"/>
+<g class="xr-only"><path d="M42 210h96M152 210h96M262 210h96"/></g></svg>
+            <p class="ex__plate"><b>Study</b><span>RMIT University and Trinity College</span></p>
+            <ul class="ex__rec"><li>BBus, Information Systems · RMIT · 2019 to 2021</li><li>Diploma of IT · RMIT · 2018</li><li>Foundation, IT · Trinity College,</li><li>University of Melbourne · 2016 to 2017</li></ul>
+          </div>
+          <div class="ex" data-i="8" data-side="-1">
+            <svg class="ex__art" viewBox="0 0 400 300"><rect class="f1" x="40" y="214" width="320" height="82"/><path class="glass" d="M48 214V70h304v144"/>
+<g class="gl" transform="translate(64 118) scale(1.1)"><circle cx="32" cy="32" r="22"/><path d="M32 23 40.56 29.22 37.29 39.28H26.71L23.44 29.22Z"/><path d="M32 23V10M40.56 29.22 52.92 25.2M37.29 39.28 44.93 49.8M26.71 39.28 19.07 49.8M23.44 29.22 11.08 25.2"/></g>
+<g class="gl" transform="translate(134 118) scale(1.1)"><path d="M15 22h34c5 0 8 4 9 9l2.5 12c1 5-3 8-7 5.5L45 43H19l-8.5 5.5c-4 2.5-8-.5-7-5.5L6 31c1-5 4-9 9-9Z"/><path d="M20 27v10M15 32h10"/><circle cx="44" cy="29" r="2.4"/><circle cx="49.5" cy="34.5" r="2.4"/></g>
+<g class="gl" transform="translate(204 118) scale(1.1)"><rect x="20" y="8" width="24" height="48"/><path d="M20 15h24M20 49h24"/><circle cx="32" cy="27" r="4"/><path d="M25.5 40c1-4 3.6-6 6.5-6s5.5 2 6.5 6"/><path d="M53 6v10M48 11h10"/></g>
+<g class="gl" transform="translate(274 118) scale(1.1)"><path d="M7 17c8.5-3.5 17-3 25 2.5 8-5.5 16.5-6 25-2.5v31c-8.5-3.5-17-3-25 2.5-8-5.5-16.5-6-25-2.5Z"/><path d="M32 19.5v31"/></g></svg>
+            <p class="ex__plate"><b>Off the clock</b><span>Football, games, side builds, learning</span></p>
+            <ul class="ex__rec"><li>Football, whenever a game comes together</li><li>MOBAs and Souls-likes; never horror</li><li>Apps built with AI for an audience of one</li><li>New skills and technology</li></ul>
+          </div>
+          <div class="ex" data-i="9" data-side="0">
+            <svg class="ex__art" viewBox="0 0 400 300"><path class="f2" d="M60 170h280l20 24H40z"/><rect class="f1" x="40" y="194" width="320" height="102"/><path class="ln" d="M40 226h320"/>
+<rect class="f3" x="250" y="120" width="70" height="50"/><rect class="scr" x="255" y="125" width="60" height="38"/><path class="ln" d="M285 170v-6"/>
+<g class="xr-only"><path d="M70 250h120M70 268h90"/><path class="hot" d="M260 140h40M260 150h28"/></g></svg>
+            <p class="ex__plate"><b>Open to full-time and contract roles</b><span>Melbourne · replies within a day</span></p>
+            <ul class="ex__rec"><li>myatgeorgethu@gmail.com</li><li>linkedin.com/in/myat-george-thu</li><li>Download the CV from the top bar</li><li>References available upon request</li></ul>
+          </div>
+        </div>
+        <p class="hud"><span class="hud__hall">Entrance</span><span class="hud__hint">Scroll to walk · X to x-ray</span></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== TITLE BLOCK ===================== -->
-  <section class="hero" aria-labelledby="who">
+  <section class="hero" id="catalogue" aria-labelledby="who">
       <div class="block" id="titleblock">
         <h1 class="block__name" id="who">Myat Thu</h1>
         <p class="block__role">Service Desk Analyst at IPH Limited</p>
@@ -101,7 +207,6 @@
           <div><dt>Status</dt><dd>Open to full-time and contract</dd></div>
           <div><dt>Reply</dt><dd>Within a day</dd></div>
         </dl>
-        <p class="block__rev"><span>DRAWN BY M. THU</span><span>REV 5</span><span>SHEET 1 OF 1</span></p>
       </div>
 
       <figure class="span" aria-labelledby="span-cap">
@@ -556,7 +661,6 @@
       <div class="sign">
         <img class="sign__plate" src="assets/portrait.jpg" alt="Myat Thu" width="240" height="240" loading="lazy" />
         <p class="sign__who"><span>Drawn by</span><b>Myat Thu</b><span>Melbourne, Australia</span></p>
-        <p class="sign__rev"><span>DRAWING MT&#8209;01</span><span>REV 5</span><span>SHEET 1 OF 1</span></p>
       </div>
     </div>
   </section>
