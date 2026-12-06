@@ -1,213 +1,159 @@
-/* Run the live span to today, plot each part in as it arrives, mark the
-   part crossing the middle of the viewport in the sheet index, and open the
-   credential rows while the sheet prints. Everything else on this page is
-   HTML and CSS: the credential rows are native <details>, the
-   opening is a CSS animation gated by the two-line script in the <head>,
-   and the sheet reads correctly with this file blocked. */
+/* The line. Three things, all optional to reading the page:
+   1. The rain: Matrix glyphs falling on a canvas behind the city.
+   2. The ride: as each stop is read, the camera flies over the tilted map
+      to its station, the tram follows the line, and the building there
+      rises.
+   3. The decode: each heading resolves out of glyphs as its stop arrives.
+   With reduced motion the rain is a still frame, the camera cuts between
+   stations and nothing decodes. Without this file the page is the stops
+   over a still overview of the line. */
 (function () {
   'use strict';
 
-  /* The live span runs to today: the axis is January 2019 to January 2027,
-     so a month is 1/96 of it. Without this script it runs to the axis end. */
-  var live = document.querySelector('.lane[data-state="live"]');
-  if (live) {
-    var now = new Date();
-    var months = (now.getFullYear() - 2019) * 12 + now.getMonth() + now.getDate() / 31;
-    live.style.setProperty('--to', Math.min(100, months / 96 * 100).toFixed(2) + '%');
-  }
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789';
 
-  /* Plot each part as it reaches the reader. Armed only when the tab is
-     visible, motion is welcome and the observer exists; otherwise nothing
-     waits and the finished sheet is what loads. An element plots once. */
-  var root = document.documentElement;
-  var plots = Array.prototype.slice.call(document.querySelectorAll('[data-plot]'));
-  function land(el) { el.classList.add('is-in'); }
-  if (plots.length && 'IntersectionObserver' in window && !document.hidden &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var po = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        land(entry.target);
-        po.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
-    plots.forEach(function (el) { po.observe(el); });
-    root.classList.add('is-armed');
-  }
-
-  /* The showroom. With motion welcome it is a walk: the page scroll moves a
-     camera down the aisle, each exhibit drawn from the vanishing point,
-     presented, then passing by. The x-ray layer is a fixed copy of every
-     exhibit laid exactly over the original each frame, shown through a
-     lens at the cursor, or over the whole room with the X-ray button or
-     the X key. */
-  var show = document.getElementById('showroom');
-  if (show) (function () {
-    var exs = Array.prototype.slice.call(show.querySelectorAll('.ex'));
-    var walkEl = show.querySelector('.walk');
-    var stage = show.querySelector('.stage');
-    var hall = show.querySelector('.hud__hall');
-    var btn = document.querySelector('.xbtn');
-    var walk = root.classList.contains('can-walk');
-    var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var R = 120, SP = 1000, D0 = 900;
-    var px = -999, py = -999, inside = false, full = false, queued = false;
-
-    if (walk) { show.style.setProperty('--n', exs.length); show.classList.add('is-walk'); }
-
-    var xr = document.createElement('div');
-    xr.className = 'xray';
-    xr.setAttribute('aria-hidden', 'true');
-    var twins = exs.map(function (ex) { var t = ex.cloneNode(true); xr.appendChild(t); return t; });
-    var ring = document.createElement('div');
-    ring.className = 'xray-lens';
-    ring.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(xr);
-    document.body.appendChild(ring);
-    if (btn) btn.hidden = false;
-    if (!fine) {
-      /* no cursor to carry the lens: point at the button instead */
-      Array.prototype.forEach.call(show.querySelectorAll('.board__hint, .hud__hint'), function (el) {
-        el.textContent = el.classList.contains('hud__hint') ? 'Scroll to walk · tap X-ray' : 'Scroll to walk in · tap X-ray';
-      });
+  /* ---- 1. the rain ------------------------------------------------------ */
+  var cv = document.querySelector('.rain');
+  if (cv && cv.getContext) (function () {
+    var cx = cv.getContext('2d'), fs = 18, W, H, drops = [], last = 0;
+    function size() {
+      W = cv.width = innerWidth; H = cv.height = innerHeight;
+      var cols = Math.ceil(W / fs);
+      drops = [];
+      for (var i = 0; i < cols; i++) drops.push(-Math.random() * H / fs);
+      cx.fillStyle = '#010803'; cx.fillRect(0, 0, W, H);
     }
-
-    function frame() {
-      queued = false;
-      var vw = innerWidth, vh = innerHeight;
-      var sr = show.getBoundingClientRect();
-      var seen = sr.bottom > 0 && sr.top < vh;
-
-      if (walk) {
-        var r = walkEl.getBoundingClientRect();
-        var p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
-        var cam = p * (exs.length - 1) * SP;
-        var off = vw < 720 ? vw * 0.05 : Math.min(vw * 0.24, 420), hor = vh * 0.42, drop = vh * 0.44;
-        var best = null, bd = Infinity;
-        stage.style.setProperty('--floor', (cam * 0.36).toFixed(1) + 'px');
-        exs.forEach(function (ex, i) {
-          var d = D0 + i * SP - cam;
-          if (d < 80 || d > 5200) { ex.style.visibility = 'hidden'; return; }
-          var sc = Math.min(2.4, D0 / d);
-          var x = vw / 2 + (+ex.dataset.side) * off * sc, y = hor + drop * sc;
-          ex.style.visibility = 'visible';
-          ex.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) scale(' + sc.toFixed(4) + ')';
-          ex.style.opacity = (Math.min(1, (d - 80) / 320) * Math.min(1, (5200 - d) / 1800)).toFixed(3);
-          ex.style.zIndex = Math.round(6000 - d);
-          if (Math.abs(d - D0) < bd) { bd = Math.abs(d - D0); best = ex; }
-        });
-        if (best && hall) hall.textContent = best.querySelector('.ex__plate b').textContent;
+    function step() {
+      cx.fillStyle = 'rgba(1, 8, 3, 0.14)';
+      cx.fillRect(0, 0, W, H);
+      cx.font = fs + 'px monospace';
+      for (var i = 0; i < drops.length; i++) {
+        var y = drops[i] * fs;
+        var ch = GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+        cx.fillStyle = Math.random() < 0.08 ? '#d4ffe2' : '#00ff66';
+        cx.fillText(ch, i * fs, y);
+        if (y > H && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 1;
       }
-
-      exs.forEach(function (ex, i) {
-        var t = twins[i], w = ex.offsetWidth, b = ex.getBoundingClientRect();
-        if (!seen || !w || b.bottom < 0 || b.top > vh || getComputedStyle(ex).visibility === 'hidden') { t.style.display = 'none'; return; }
-        t.style.display = '';
-        t.style.width = w + 'px';
-        t.style.transform = 'translate(' + b.left.toFixed(1) + 'px,' + b.top.toFixed(1) + 'px) scale(' + (b.width / w).toFixed(4) + ')';
-        t.style.opacity = ex.style.opacity || '';
-        t.style.zIndex = ex.style.zIndex;
-      });
-
-      var on = seen && (full || (fine && inside));
-      if (!on) xr.style.clipPath = 'circle(0px at -999px -999px)';
-      else if (full) xr.style.clipPath = 'inset(' + Math.max(0, sr.top).toFixed(0) + 'px 0 ' + Math.max(0, vh - sr.bottom).toFixed(0) + 'px 0)';
-      else xr.style.clipPath = 'circle(' + R + 'px at ' + px + 'px ' + py + 'px)';
-      ring.classList.toggle('is-on', on && !full);
-      ring.style.transform = 'translate(' + (px - R) + 'px,' + (py - R) + 'px)';
     }
-    function req() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
-
-    addEventListener('scroll', req, { passive: true });
-    addEventListener('resize', req);
-    addEventListener('load', req);
-    if (document.fonts) document.fonts.ready.then(req);
-    show.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      px = e.clientX; py = e.clientY; inside = true; req();
-    });
-    show.addEventListener('pointerleave', function () { inside = false; req(); });
-    function toggle() { full = !full; if (btn) btn.setAttribute('aria-pressed', String(full)); req(); }
-    if (btn) btn.addEventListener('click', toggle);
-    addEventListener('keydown', function (e) {
-      var t = e.target;
-      if ((e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey &&
-          !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) toggle();
-    });
-    req();
+    function loop(t) {
+      if (!document.hidden && t - last > 45) { last = t; step(); }
+      requestAnimationFrame(loop);
+    }
+    size();
+    addEventListener('resize', function () { size(); if (still) for (var i = 0; i < 60; i++) step(); });
+    if (still) { for (var i = 0; i < 60; i++) step(); }
+    else requestAnimationFrame(loop);
   })();
 
-  /* Print every credential in full. A closed <details> cannot be opened by
-     CSS alone, so open the rows for the print run and close them after. */
-  var opened = [];
-  window.addEventListener('beforeprint', function () {
-    plots.forEach(land);
-    opened = Array.prototype.filter.call(
-      document.querySelectorAll('details'),
-      function (d) { return !d.open; }
-    );
-    opened.forEach(function (d) { d.open = true; });
+  /* ---- 3. the decode (set up before the ride, which triggers it) -------- */
+  var decs = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-decode]'), function (el) {
+    var text = el.textContent;
+    el.textContent = '';
+    var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text;
+    var dec = document.createElement('span'); dec.className = 'dec'; dec.setAttribute('aria-hidden', 'true'); dec.textContent = text;
+    el.appendChild(sr); el.appendChild(dec);
+    var stop = el.closest('.stop');
+    if (stop) decs[stop.dataset.key] = { el: dec, text: text, done: false };
   });
-  window.addEventListener('afterprint', function () {
-    opened.forEach(function (d) { d.open = false; });
-    opened = [];
-  });
-
-  var links = Array.prototype.slice.call(
-    document.querySelectorAll('.index a[href^="#"]')
-  );
-  if (!links.length || !('IntersectionObserver' in window)) return;
-
-  var byId = {};
-  var targets = [];
-
-  links.forEach(function (link) {
-    var el = document.getElementById(link.hash.slice(1));
-    if (!el) return;
-    byId[el.id] = link;
-    targets.push(el);
-  });
-  if (!targets.length) return;
-
-  var current = null;
-  var hit = null;
-
-  function mark(el) {
-    if (el === current) return;
-    if (current) byId[current.id].removeAttribute('aria-current');
-    current = el;
-    if (current) byId[current.id].setAttribute('aria-current', 'true');
+  function decode(d) {
+    if (!d || d.done || still) return;
+    d.done = true;
+    var start = performance.now(), dur = 700;
+    d.el.classList.add('is-scrambling');
+    (function tick(now) {
+      var p = Math.min(1, (now - start) / dur), n = Math.floor(p * d.text.length), out = '';
+      for (var i = 0; i < d.text.length; i++) {
+        var c = d.text.charAt(i);
+        out += (i < n || c === ' ') ? c : GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+      }
+      d.el.textContent = out;
+      if (p < 1) requestAnimationFrame(tick);
+      else { d.el.textContent = d.text; d.el.classList.remove('is-scrambling'); }
+    })(start);
   }
 
-  /* A phone shows three of the six entries; the rest are display:none. A part
-     with no entry on screen is marked by the nearest entry above it that is,
-     so the underline always names the stretch of the page the reader is in
-     and a hidden link is never the one that carries the mark. */
-  function nearestShown(el) {
-    var i = targets.indexOf(el);
-    while (i >= 0 && !byId[targets[i].id].getClientRects().length) i--;
-    return i >= 0 ? targets[i] : null;
+  /* ---- 2. the ride ------------------------------------------------------ */
+  var world = document.querySelector('.world');
+  var tram = document.querySelector('.tram');
+  var stops = Array.prototype.slice.call(document.querySelectorAll('.stop'));
+  if (!world || !stops.length) return;
+
+  var stns = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.stn'), function (s) { stns[s.dataset.key] = s; });
+  var barStop = document.querySelector('.bar__stop');
+  if (barStop) barStop.previousElementSibling.textContent = 'Next stop';
+  var bar = document.querySelector('.bar');
+
+  /* The tram's route, in map units: the line, then down the after-hours
+     branch and back, then out along the dashed line to the last stop. */
+  var route = [[300, 1250], [600, 1250], [850, 1000], [1150, 1000], [1400, 750], [1600, 750], [1800, 750],
+    [1800, 1050], [1400, 1050], [1800, 1050], [1800, 750], [2050, 500], [2300, 500]];
+  var len = [0];
+  for (var i = 1; i < route.length; i++) {
+    len.push(len[i - 1] + Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
+  }
+  function along(d) {
+    for (var i = 1; i < route.length; i++) {
+      if (d <= len[i] || i === route.length - 1) {
+        var t = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
+        return [route[i - 1][0] + (route[i][0] - route[i - 1][0]) * t, route[i - 1][1] + (route[i][1] - route[i - 1][1]) * t];
+      }
+    }
   }
 
-  function sync() {
-    mark(nearestShown(hit));
+  /* where the camera looks for each stop: map point, zoom, spin, route index */
+  var CAM = {
+    hero: [1300, 900, 0.42, -12, 0], trinity: [300, 1250, 1, -16, 0], rmit: [600, 1250, 1, 10, 1],
+    myer: [850, 1000, 1, -14, 2], azured: [1150, 1000, 1, 12, 3], trs: [1400, 750, 0.95, -10, 4],
+    certs: [1600, 750, 0.85, 6, 5], iph: [1800, 750, 1.05, -8, 6], poker: [1800, 1050, 1, 14, 7],
+    offclock: [1400, 1050, 1, -12, 8], next: [2200, 560, 0.8, 4, 12]
+  };
+  var keys = stops.map(function (s) { return s.dataset.key; });
+  var queued = false, current = null;
+
+  function frame() {
+    queued = false;
+    var vw = innerWidth, vh = innerHeight, wide = vw > 800, mid = vh * 0.5;
+    var centers = stops.map(function (s) { var r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+    var i = 0, f = 0;
+    if (centers[0] >= mid) { i = 0; f = 0; }
+    else if (centers[centers.length - 1] <= mid) { i = centers.length - 2; f = 1; }
+    else {
+      for (var k = 0; k < centers.length - 1; k++) {
+        if (centers[k] <= mid && centers[k + 1] > mid) { i = k; f = (mid - centers[k]) / (centers[k + 1] - centers[k]); break; }
+      }
+    }
+    var t = still ? (f < 0.5 ? 0 : 1) : f * f * (3 - 2 * f);
+    var a = CAM[keys[i]], b = CAM[keys[i + 1]] || a;
+    var x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    var z = a[2] + (b[2] - a[2]) * t, rz = a[3] + (b[3] - a[3]) * t;
+    var ox = vw * (wide ? 0.68 : 0.5), oy = vh * (wide ? 0.58 : 0.36);
+    var zoom = z * (wide ? 1 : 0.6);
+    world.style.setProperty('--rz', rz.toFixed(2));
+    world.style.transform = 'translate(' + ox.toFixed(1) + 'px,' + oy.toFixed(1) + 'px) rotateX(56deg) rotateZ(' + rz.toFixed(2) +
+      'deg) scale(' + zoom.toFixed(4) + ') translate(' + (-x).toFixed(1) + 'px,' + (-y).toFixed(1) + 'px)';
+
+    var p = along(len[a[4]] + (len[b[4]] - len[a[4]]) * t);
+    if (tram) tram.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translateZ(6px)';
+
+    var near = keys[f < 0.5 ? i : i + 1] || keys[i];
+    if (near !== current) {
+      current = near;
+      Object.keys(stns).forEach(function (key) { stns[key].classList.toggle('is-on', key === near); });
+      var sign = stns[near] && stns[near].querySelector('.sign b');
+      if (barStop) {
+        barStop.textContent = near === 'hero' ? 'Trinity College' : (sign ? sign.textContent : '');
+        barStop.previousElementSibling.textContent = near === 'hero' ? 'Next stop' : 'Now at';
+      }
+      decode(decs[near]);
+    }
+    if (bar) bar.style.setProperty('--ride', ((i + f) / (stops.length - 1)).toFixed(4));
   }
-
-  var seen = Object.create(null);
-
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      seen[entry.target.id] = entry.isIntersecting;
-    });
-    hit = null;
-    targets.forEach(function (el) {
-      if (seen[el.id]) hit = el;
-    });
-    sync();
-  }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-
-  targets.forEach(function (el) { io.observe(el); });
-
-  /* Turning the phone across the 720px query shows or hides entries. */
-  window.addEventListener('resize', sync);
+  function req() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  req();
 })();
