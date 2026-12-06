@@ -1,16 +1,27 @@
-# Myat Thu, record of service
+# Myat Thu, showroom
 
 Portfolio of **Myat Thu**, a Service Desk Analyst in Melbourne working across
-Microsoft endpoint, identity and cloud. The resume is drawn as a rack
-elevation: a cool drafting sheet, an engineering title block, true 1px
-hairlines, and a patch-cable colour code that only ever marks state. It is
+Microsoft endpoint, identity and cloud. The resume is a walk-in showroom with
+an x-ray cursor: scroll down a gallery aisle past hand-drawn exhibits of the
+record, and move the cursor over one to x-ray it and read the real record
+inside. Below the showroom, the catalogue carries every fact as text. It is
 deployed to GitHub Pages.
 
 **Live:** https://myatgthu.github.io/resume.io/
 
-## The sheet
+## The showroom
 
-One page, read top to bottom the way an elevation is read.
+Ten exhibits, walked past in order: the entrance sign, IPH Limited's
+standard-build laptop, The Reject Shop's daisy-chained monitor desk, Azured's
+firewall rack, MYER's register, the certification wall, Poker Money's phone
+kiosk, the diplomas, the off-the-clock vitrine and the exit desk. The lens at
+the cursor x-rays the one under it; the X-ray button in the bar, or the X
+key, x-rays the whole room (the way in on a phone). With reduced motion it is
+a still gallery wall with the same lens; without script, a still wall.
+
+## The catalogue
+
+Under the showroom, the record in full, read top to bottom.
 
 - **Title block.** Name, role and current employer, location, availability
   and the three actions (email, LinkedIn, the CV), beside the record drawn to
@@ -36,7 +47,11 @@ the sheet.
 
 ## Stack
 
-Vanilla HTML, CSS and JS with no build step and no libraries. Motion is CSS:
+Vanilla HTML, CSS and JS with no build step and no libraries. The showroom
+walk is native scroll: `main.js` reads the scroll position, sets a camera
+depth and draws each exhibit at its perspective scale, and lays a fixed
+x-ray copy of every exhibit exactly over the original, clipped to the lens.
+In the catalogue, motion is CSS:
 the opening (the title block rising, the time axis plotting, each role's
 span extending to its dates) is gated behind an `is-plotting` class that a two-line script in the
 `<head>` adds only when the tab is visible and motion is welcome. As the sheet

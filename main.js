@@ -35,6 +35,108 @@
     root.classList.add('is-armed');
   }
 
+  /* The showroom. With motion welcome it is a walk: the page scroll moves a
+     camera down the aisle, each exhibit drawn from the vanishing point,
+     presented, then passing by. The x-ray layer is a fixed copy of every
+     exhibit laid exactly over the original each frame, shown through a
+     lens at the cursor, or over the whole room with the X-ray button or
+     the X key. */
+  var show = document.getElementById('showroom');
+  if (show) (function () {
+    var exs = Array.prototype.slice.call(show.querySelectorAll('.ex'));
+    var walkEl = show.querySelector('.walk');
+    var stage = show.querySelector('.stage');
+    var hall = show.querySelector('.hud__hall');
+    var btn = document.querySelector('.xbtn');
+    var walk = root.classList.contains('can-walk');
+    var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var R = 120, SP = 1000, D0 = 900;
+    var px = -999, py = -999, inside = false, full = false, queued = false;
+
+    if (walk) { show.style.setProperty('--n', exs.length); show.classList.add('is-walk'); }
+
+    var xr = document.createElement('div');
+    xr.className = 'xray';
+    xr.setAttribute('aria-hidden', 'true');
+    var twins = exs.map(function (ex) { var t = ex.cloneNode(true); xr.appendChild(t); return t; });
+    var ring = document.createElement('div');
+    ring.className = 'xray-lens';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(xr);
+    document.body.appendChild(ring);
+    if (btn) btn.hidden = false;
+    if (!fine) {
+      /* no cursor to carry the lens: point at the button instead */
+      Array.prototype.forEach.call(show.querySelectorAll('.board__hint, .hud__hint'), function (el) {
+        el.textContent = el.classList.contains('hud__hint') ? 'Scroll to walk · tap X-ray' : 'Scroll to walk in · tap X-ray';
+      });
+    }
+
+    function frame() {
+      queued = false;
+      var vw = innerWidth, vh = innerHeight;
+      var sr = show.getBoundingClientRect();
+      var seen = sr.bottom > 0 && sr.top < vh;
+
+      if (walk) {
+        var r = walkEl.getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
+        var cam = p * (exs.length - 1) * SP;
+        var off = vw < 720 ? vw * 0.05 : Math.min(vw * 0.24, 420), hor = vh * 0.42, drop = vh * 0.44;
+        var best = null, bd = Infinity;
+        stage.style.setProperty('--floor', (cam * 0.36).toFixed(1) + 'px');
+        exs.forEach(function (ex, i) {
+          var d = D0 + i * SP - cam;
+          if (d < 80 || d > 5200) { ex.style.visibility = 'hidden'; return; }
+          var sc = Math.min(2.4, D0 / d);
+          var x = vw / 2 + (+ex.dataset.side) * off * sc, y = hor + drop * sc;
+          ex.style.visibility = 'visible';
+          ex.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-100%) scale(' + sc.toFixed(4) + ')';
+          ex.style.opacity = (Math.min(1, (d - 80) / 320) * Math.min(1, (5200 - d) / 1800)).toFixed(3);
+          ex.style.zIndex = Math.round(6000 - d);
+          if (Math.abs(d - D0) < bd) { bd = Math.abs(d - D0); best = ex; }
+        });
+        if (best && hall) hall.textContent = best.querySelector('.ex__plate b').textContent;
+      }
+
+      exs.forEach(function (ex, i) {
+        var t = twins[i], w = ex.offsetWidth, b = ex.getBoundingClientRect();
+        if (!seen || !w || b.bottom < 0 || b.top > vh || getComputedStyle(ex).visibility === 'hidden') { t.style.display = 'none'; return; }
+        t.style.display = '';
+        t.style.width = w + 'px';
+        t.style.transform = 'translate(' + b.left.toFixed(1) + 'px,' + b.top.toFixed(1) + 'px) scale(' + (b.width / w).toFixed(4) + ')';
+        t.style.opacity = ex.style.opacity || '';
+        t.style.zIndex = ex.style.zIndex;
+      });
+
+      var on = seen && (full || (fine && inside));
+      if (!on) xr.style.clipPath = 'circle(0px at -999px -999px)';
+      else if (full) xr.style.clipPath = 'inset(' + Math.max(0, sr.top).toFixed(0) + 'px 0 ' + Math.max(0, vh - sr.bottom).toFixed(0) + 'px 0)';
+      else xr.style.clipPath = 'circle(' + R + 'px at ' + px + 'px ' + py + 'px)';
+      ring.classList.toggle('is-on', on && !full);
+      ring.style.transform = 'translate(' + (px - R) + 'px,' + (py - R) + 'px)';
+    }
+    function req() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    addEventListener('load', req);
+    if (document.fonts) document.fonts.ready.then(req);
+    show.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      px = e.clientX; py = e.clientY; inside = true; req();
+    });
+    show.addEventListener('pointerleave', function () { inside = false; req(); });
+    function toggle() { full = !full; if (btn) btn.setAttribute('aria-pressed', String(full)); req(); }
+    if (btn) btn.addEventListener('click', toggle);
+    addEventListener('keydown', function (e) {
+      var t = e.target;
+      if ((e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) toggle();
+    });
+    req();
+  })();
+
   /* Print every credential in full. A closed <details> cannot be opened by
      CSS alone, so open the rows for the print run and close them after. */
   var opened = [];

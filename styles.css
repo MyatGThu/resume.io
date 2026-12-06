@@ -112,10 +112,10 @@ a { color: inherit; text-decoration: none; }
 /* drawing annotation: condensed caps, labels only, one 12px step. The values a
    recruiter reads (dates, issuers, credential IDs, photo credits) are not
    annotation: they are set in the plain width at 13px. */
-.strip, .index a, .unit__org span, .block__facts dt, .block__rev,
+.strip, .index a, .unit__org span, .block__facts dt,
 .cred__code, .cred__flag,
 .file__shot figcaption, .hobby__plate figcaption, .spec dt, .notes__h, .span__foot, .unit__pd > summary,
-.sign__who span, .sign__rev {
+.sign__who span {
   font-size: 12px;
   font-stretch: 80%;
   font-weight: 600;
@@ -207,13 +207,14 @@ a { color: inherit; text-decoration: none; }
 .index a[aria-current="true"]::after { background: var(--blue); transform: scaleX(1); }
 
 @media (max-width: 1080px) { .strip__t { display: none; } }
-@media (max-width: 1080px) { .index .index__wide { display: none; } } /* seven entries only fit beside a full-width strip */
+@media (max-width: 1080px) { .index .index__minor { display: none; } } /* beside the X-ray button only three entries fit */
 @media (max-width: 720px) {
   :root { --strip-h: 45px; } /* 44px links plus the strip's 1px rule */
   .index .index__minor { display: none; }
 }
 @media (max-width: 560px) {
   .strip { gap: var(--s1); }
+  .strip__no { display: none; } /* the index and the X-ray button need the room */
   .index ul { gap: 0; }
 }
 
@@ -363,15 +364,6 @@ a { color: inherit; text-decoration: none; }
 .block__facts dd { font-size: 16px; }
 
 .block__acts { display: flex; flex-wrap: wrap; gap: var(--s1); padding-top: var(--s3); }
-.block__rev {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s3);
-  margin-top: var(--s3);
-  padding-top: var(--s2);
-  border-top: 1px solid var(--rule);
-  color: var(--ink-3);
-}
 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -395,6 +387,223 @@ a { color: inherit; text-decoration: none; }
   .span__axis .tick:nth-child(even) b { visibility: hidden; } /* every other year fits */
   .span__axis .tick:first-child b { transform: none; }
 }
+
+/* --- showroom ------------------------------------------------------------ */
+
+/* A walk-in showroom of the record. Without script it is a still gallery
+   wall; with motion welcome it becomes a walk down an aisle (main.js moves
+   the exhibits from the vanishing point past the visitor as the page
+   scrolls). Either way an x-ray layer, a fixed copy of every exhibit laid
+   exactly over it, shows through a lens at the cursor: the room goes dark,
+   the objects show their internals and the real record. */
+:root {
+  --xr-bg: #04101a;
+  --xr-ink: #8ae9ff;
+  --xr-dim: rgba(138, 233, 255, 0.35);
+  --xr-text: #e2f9ff;
+  --xr-hot: #ffd27a;
+}
+
+.showroom {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: calc(var(--strip-h) + var(--s5)) var(--gutter) var(--s6);
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+}
+.room, .hud { display: none; }
+.exhibits {
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--s5) var(--s4);
+}
+.ex { position: relative; container-type: inline-size; }
+.ex__art { display: block; width: 100%; height: auto; overflow: visible; }
+.ex__plate { display: grid; gap: 2px; margin-top: var(--s2); padding-top: 10px; border-top: 1px solid var(--rule); }
+.ex__plate b { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.ex__plate span { font-size: 13px; color: var(--ink-3); }
+.ex--sign .ex__plate { visibility: hidden; } /* the board says it already */
+.ex[data-state="live"] .ex__plate b::before { content: ''; width: 10px; height: 10px; flex: none; background: var(--blue); }
+
+/* the record each exhibit carries, shown only through the x-ray */
+.ex__rec {
+  position: absolute;
+  top: 2cqw;
+  left: 3cqw;
+  right: 3cqw;
+  display: grid;
+  gap: 0.3cqw;
+  padding: 2.4cqw 3cqw;
+  font-size: max(11px, 3.3cqw);
+  line-height: 1.4;
+  visibility: hidden;
+}
+
+/* the drawn objects: flat fills, one ink line */
+.ex__art .f1 { fill: #f7f8f9; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ex__art .f2 { fill: #d7dce0; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ex__art .f3 { fill: #2a3238; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.ex__art .scr { fill: #172433; }
+.ex__art .ui { fill: none; stroke: #7d8b96; stroke-width: 3; stroke-linecap: round; }
+.ex__art .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.ex__art .live { fill: var(--blue); }
+.ex__art .pend { stroke-dasharray: 6 5; }
+.ex__art .glass { fill: rgba(255, 255, 255, 0.4); stroke: var(--ink); stroke-width: 2; }
+.ex__art .gl * { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ex__art .tx { font: 600 13px 'Archivo', sans-serif; letter-spacing: 0.06em; text-anchor: middle; fill: var(--ink); }
+.ex__art image { filter: grayscale(1); }
+.xr-only { display: none; }
+.xr-only * { fill: none; }
+
+/* the entrance board carries its words as text, not drawing */
+.ex__board { position: relative; }
+.ex__board svg { display: block; width: 100%; height: auto; }
+.board__name, .board__role, .board__hint { position: absolute; left: 13%; right: 13%; }
+.board__name { top: 17%; font-size: 12cqw; font-weight: 600; font-stretch: 92%; line-height: 0.95; letter-spacing: -0.035em; color: var(--ink); }
+.board__role { top: 37%; font-size: 4.4cqw; color: var(--ink-2); }
+.board__hint { top: 50%; font-size: 3.2cqw; font-weight: 600; font-stretch: 80%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* --- the walk (main.js adds .is-walk when motion is welcome) */
+.showroom.is-walk { padding: 0; border: 0; }
+.is-walk .walk { height: calc(var(--n, 10) * 75vh + 100vh); }
+.is-walk .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.is-walk .room { display: block; position: absolute; inset: 0; overflow: hidden; }
+.room__wall {
+  position: absolute;
+  inset: 0 0 58% 0;
+  background:
+    radial-gradient(ellipse 18% 60% at 22% 0, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(ellipse 18% 60% at 78% 0, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(#e6e9ec, var(--sheet));
+  border-bottom: 1px solid var(--rule);
+}
+.room__floor {
+  position: absolute;
+  left: -80%;
+  right: -80%;
+  top: 42%;
+  height: 120vh;
+  transform-origin: 50% 0;
+  transform: perspective(360px) rotateX(76deg);
+  background-color: #d3d8dc;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 180px 180px;
+  background-position: 50% var(--floor, 0px);
+}
+.is-walk .exhibits { display: block; position: absolute; inset: 0; max-width: none; margin: 0; }
+.is-walk .ex {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(600px, 86vw);
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.is-walk .hud {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--s3);
+  z-index: 7000;
+  padding: 10px 0 var(--s1);
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+  font-size: 12px;
+  font-weight: 600;
+  font-stretch: 80%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hud__hall { color: var(--ink); }
+/* the static wall is never shown before the walk takes over */
+.can-walk .showroom:not(.is-walk) .exhibits { visibility: hidden; }
+
+/* --- the x-ray layer and its lens (built by main.js) */
+.xray {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  clip-path: circle(0 at -999px -999px);
+  background-color: var(--xr-bg);
+  background-image:
+    linear-gradient(rgba(138, 233, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138, 233, 255, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.xray .ex { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: visible; }
+.xray .ex__art * { fill: rgba(138, 233, 255, 0.05); stroke: var(--xr-ink); }
+.xray .ex__art .ui, .xray .ex__art .ln { stroke: var(--xr-dim); }
+.xray .ex__art .tx { fill: var(--xr-ink); stroke: none; }
+.xray .ex__art image { opacity: 0.22; filter: grayscale(1) invert(1); }
+.xray .xr-only { display: inline; }
+.xray .xr-only * { fill: none; stroke: var(--xr-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.xray .xr-only .hot { stroke: var(--xr-hot); stroke-dasharray: none; stroke-width: 2.5; }
+.xray .ex__plate { border-top-color: var(--xr-dim); }
+.xray .ex__plate b { color: var(--xr-text); }
+.xray .ex__plate span { color: var(--xr-ink); }
+.xray .ex__rec { visibility: visible; background: rgba(4, 16, 26, 0.82); border: 1px solid var(--xr-dim); color: var(--xr-text); }
+.xray .ex__rec li:first-child { color: var(--xr-ink); font-weight: 600; letter-spacing: 0.04em; }
+.xray .board__name, .xray .board__role, .xray .board__hint { visibility: hidden; }
+.xray-lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 41;
+  width: 240px;
+  height: 240px;
+  border: 1.5px solid var(--xr-ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(4, 16, 26, 0.5), 0 0 28px rgba(138, 233, 255, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t) var(--ease);
+}
+.xray-lens.is-on { opacity: 1; }
+.xray-lens::after {
+  content: 'X-RAY';
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--xr-ink);
+  text-shadow: 0 0 6px var(--xr-bg);
+}
+@media (hover: hover) and (pointer: fine) { .showroom { cursor: crosshair; } }
+
+.xbtn {
+  align-self: center;
+  flex: none;
+  min-height: 30px;
+  margin-left: var(--s2);
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  font-stretch: 80%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--t) var(--ease), color var(--t) var(--ease);
+}
+.xbtn:hover { background: var(--ink); color: var(--sheet); }
+.xbtn[aria-pressed="true"] { background: var(--xr-bg); border-color: var(--xr-bg); color: var(--xr-ink); }
 
 /* --- parts ---------------------------------------------------------------- */
 
@@ -668,14 +877,6 @@ summary.cred__row:hover .cred__plus { color: var(--blue); }
 .sign__who { display: grid; gap: 1px; }
 .sign__who span { color: var(--ink-3); }
 .sign__who b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.sign__rev {
-  justify-self: end;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--s3);
-  color: var(--ink-3);
-}
 
 /* --- responsive ----------------------------------------------------------- */
 
@@ -703,8 +904,7 @@ summary.cred__row:hover .cred__plus { color: var(--blue); }
   .block__acts, .end__acts { display: grid; gap: var(--s1); }
   .block__acts .ctl, .end__acts .ctl { width: 100%; justify-content: center; }
   .sign { grid-template-columns: 56px 1fr; row-gap: var(--s2); }
-  .sign__rev { grid-column: 1 / -1; justify-self: start; justify-content: flex-start; }
-
+  
   .spec > div { grid-template-columns: 1fr; gap: 4px; }
   .proj__frames { grid-template-columns: 1fr 1fr; }
   .proj__frames img:nth-child(3) { display: none; }
@@ -718,8 +918,7 @@ summary.cred__row:hover .cred__plus { color: var(--blue); }
   .block__name { font-size: clamp(2.75rem, min(8vw, 11.5vh), 5rem); }
   .block__role { padding-bottom: var(--s2); }
   .block__acts, .block__facts { padding-top: var(--s2); }
-  .block__rev { margin-top: var(--s2); }
-}
+  }
 
 /* --- motion ----------------------------------------------------------------- */
 
@@ -838,7 +1037,7 @@ summary.cred__row:hover .cred__plus { color: var(--blue); }
 /* --- print ---------------------------------------------------------------- */
 
 @media print {
-  .strip, .skip, .legend, .block__acts, .end__acts { display: none; }
+  .strip, .skip, .legend, .block__acts, .end__acts, .showroom, .xray, .xray-lens { display: none; }
   .sign { grid-template-columns: 56px auto 1fr; }
   body { font-size: 11pt; background: #fff; }
   .part { padding: 18pt 0; break-inside: avoid; }

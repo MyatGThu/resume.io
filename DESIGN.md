@@ -1,6 +1,6 @@
 ---
-name: Myat Thu, Record of Service
-description: A resume drawn as a rack elevation. A cool drafting sheet with a title block at monumental scale, one variable face in condensed caps for annotation, true 1px hairlines, and a patch-cable colour code that only ever marks state.
+name: Myat Thu, Showroom
+description: A resume as a walk-in showroom with an x-ray cursor. The visitor scrolls down a gallery aisle past hand-drawn exhibits of the record; a lens at the cursor x-rays each one to show its internals and the real record. Below it, the catalogue carries every fact as text on the cool drafting sheet, with one variable face, true 1px hairlines and a colour code that only ever marks state.
 colors:
   sheet: "#eceef0"
   sheet-2: "#e4e7ea"
@@ -14,6 +14,10 @@ colors:
   amber: "#a04a06"
   red: "#c6302b"
   green: "#126b41"
+  xray-bg: "#04101a"
+  xray-ink: "#8ae9ff"
+  xray-text: "#e2f9ff"
+  xray-hot: "#ffd27a"
 typography:
   name:
     fontFamily: "Archivo, Helvetica Neue, Arial, sans-serif"
@@ -84,6 +88,9 @@ spacing:
   s6: "64px"
   s7: "96px"
 components:
+  - Showroom walk
+  - Exhibit
+  - X-ray lens
   - Control
   - Title block
   - Rack unit
@@ -94,31 +101,33 @@ components:
   - Signature plate
 ---
 
-# Design System: Myat Thu, Record of Service
+# Design System: Myat Thu, Showroom
 
 ## Overview
 
-The record drawn as the document this trade actually signs off: a dimensioned
-elevation with a title block, not a styled CV. It refuses both of the ruts a
-support engineer's portfolio falls into, the dark terminal and the sidebar with
-skill bars, by borrowing the one document format the audience reads every week.
+Two layers of one record. On top, a walk-in showroom: the visitor scrolls down
+a gallery aisle and ten hand-drawn exhibits come from the vanishing point, are
+presented, and pass by: the entrance sign, IPH Limited's standard-build
+laptop, The Reject Shop's daisy-chained monitor desk, Azured's firewall rack,
+MYER's register, the certification wall, Poker Money's phone kiosk, the
+diplomas, the off-the-clock vitrine and the exit desk. A lens follows the
+cursor and x-rays whatever is under it: the room goes dark, the drawings show
+their internals in cyan, and each exhibit shows the real record it stands for
+(role, dates, duties, credential IDs, test counts). The X-ray button in the
+strip, or the X key, x-rays the whole room; it is the phone's way in.
 
-The visitor lands on a drafting sheet with the title block on the left (the
-name at monumental scale, the role and current employer, the three actions and
-three fields) and, beside it, the record drawn to scale: the four roles as
-spans on a real time axis from 2019 to today, IPH Limited in blue. Then the
-sheet is
-read downward: four roles as rack units with their date spans as dimensions,
-three case files as detail callouts, five certifications as a schedule, Poker
-Money as the one detail drawn out, study and kit as a short schedule, four
-hobbies as detail plates under "Off the clock", and a sign-off with a
-signature plate.
+Under the showroom, the catalogue carries every fact as text on the cool
+drafting sheet: the title block beside the record drawn to scale, four roles
+as rack units with their position descriptions, case files, the credentials
+schedule, Poker Money, study and kit, "Off the clock" and the sign-off. The
+showroom is purely visual and hidden from assistive technology; the skip link
+goes straight to the catalogue, which is what screen readers, search engines
+and print read.
 
-This world replaces "Going Under", the Nolan descent that preceded it. The four
-dream levels, the dream clock, the film credits, the totem framing and every
-piece of 3D are retired at the owner's instruction, along with GSAP,
-ScrollTrigger, Lenis and three.js. What ships is `index.html`, `styles.css`,
-`main.js` and `assets/`. There is no build step.
+This world replaces the plain "Record of Service" opening and, before it,
+"Going Under". Nothing is generated: every exhibit is inline SVG and CSS, and
+there are no libraries. What ships is `index.html`, `styles.css`, `main.js`
+and `assets/`. There is no build step.
 
 ## Colors
 
@@ -317,6 +326,38 @@ the part's index entry is hidden, since seven entries only fit a full strip.
 `.sign` closes the sheet: a square grayscale portrait, who drew it and where,
 and the drawing fields closing on the right edge.
 
+### Showroom walk
+
+`.showroom` holds `.walk`, a tall track (75vh per exhibit plus a viewport),
+and `.stage`, sticky at the top: a gallery wall with two soft spotlights and a
+floor of 180px tiles in perspective whose position follows the camera. With
+motion welcome, the head script adds `.can-walk` before first paint and
+`main.js` adds `.is-walk`; the scroll then sets a camera depth, and each
+exhibit at depth `d` is drawn at scale 900/d, offset left or right of the
+aisle by its `data-side`, fading in from the distance and out as it passes.
+The HUD names the exhibit being presented. Without script the showroom is a
+still gallery wall (a grid of the same exhibits), and with reduced motion it
+stays one, lens included.
+
+### Exhibit
+
+`.ex` is one drawn object: an SVG in flat fills with one ink line (`.f1` to
+`.f3`, `.scr`, `.ui`, `.ln`), a placard (`.ex__plate`: title, then firm and
+dates), internals only the x-ray shows (`.xr-only`), and the record it stands
+for (`.ex__rec`), laid out in place but invisible until x-rayed. The live
+exhibit (IPH) carries the blue square on its placard. Text inside an exhibit
+is sized in container units, so it scales with the exhibit.
+
+### X-ray lens
+
+`main.js` builds `.xray`, a fixed layer holding a copy of every exhibit, and
+lays each copy exactly over its original on every frame (within a hundredth
+of a pixel). The layer is clipped to a 120px circle at the cursor
+(`.xray-lens` draws the ring) or, toggled, to the showroom's visible area. In
+it the room is `xray-bg` with a faint grid, drawings are cyan line art,
+internals are dashed, the parts that tell the story are `xray-hot`, and the
+record sits on a dark plate. It never shows over the catalogue.
+
 ## Motion
 
 Every movement is something a drawing or a rack actually does. Entrances run
@@ -375,8 +416,12 @@ carriage. No library is involved.
   stack.
 - Don't reach for a shadow or a radius to separate two things.
 - Don't hide a destination behind a hover, an overlay or a gesture.
-- Don't animate anything that is not drawn or racked: no parallax, no
-  scroll-jacking, no bouncing, and don't reintroduce a library for motion.
+- Don't animate anything that is not drawn, racked or walked past: no
+  scroll-jacking (the walk follows the native scroll), no bouncing, and don't
+  reintroduce a library for motion.
+- Don't put a link or control inside the showroom: it is hidden from
+  assistive technology, so everything actionable lives in the strip or the
+  catalogue.
 - Don't give an element a waiting state outside `.is-armed`.
 - Don't warm the ground toward cream.
 - Don't invent a claim. Every fact traces to the CV, the signed position
